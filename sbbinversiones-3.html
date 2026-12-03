@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBB Inversiones | Asesoría contable y financiera</title>
+    <meta name="description" content="Asesoría financiera liderada por Contador Público especializado en finanzas. Gestión de ingresos, administración de carteras en Balanz y planificación patrimonial.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Syne (Display), Space Grotesk (Headings), Inter (Body), JetBrains Mono (Tickers & Numbers) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sbb: {
+                            black: '#0A0A0A',
+                            dark: '#111111',
+                            card: '#161616',
+                            border: '#262626',
+                            yellow: '#FACC15',
+                            gold: '#EAB308',
+                            white: '#FFFFFF',
+                            offwhite: '#F8F8F8'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Syne', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 35s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y scrollbar personalizada */
+        body {
+            background-color: #0A0A0A;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: #FACC15;
+            color: #0A0A0A;
+        }
+
+        /* Grilla arquitectónica sutil de fondo */
+        .bg-grid-pattern {
+            background-size: 48px 48px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        .bg-grid-light {
+            background-size: 48px 48px;
+            background-image: 
+                linear-gradient(to right, rgba(10, 10, 10, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(10, 10, 10, 0.05) 1px, transparent 1px);
+        }
+
+        /* Efecto de brillo dinámico en tarjetas Bento */
+        .bento-card {
+            position: relative;
+            background: #121212;
+            border: 1px solid #242424;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+            overflow: hidden;
+        }
+
+        .bento-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(250, 204, 21, 0.11),
+                transparent 40%
+            );
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .bento-card:hover {
+            border-color: rgba(250, 204, 21, 0.6);
+            transform: translateY(-4px);
+        }
+
+        .bento-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Animación de revelado al hacer scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Filtros editoriales para imágenes */
+        .editorial-img {
+            filter: grayscale(100%) contrast(115%);
+            transition: filter 0.6s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .editorial-container:hover .editorial-img {
+            filter: grayscale(60%) contrast(120%);
+            transform: scale(1.03);
+        }
+
+        /* Estilos del ticker y carrusel bursátil */
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-ticker {
+            display: flex;
+            width: max-content;
+            animation: ticker-scroll 45s linear infinite;
+        }
+        .animate-ticker:hover {
+            animation-play-state: paused;
+        }
+
+        /* Quitar flechas de inputs numéricos en el simulador */
+        #simulador input[type="number"]::-webkit-outer-spin-button,
+        #simulador input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        #simulador input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-sbb-black text-sbb-white">
+
+    <!-- =====================================================================
+         1. BARRA SUPERIOR DE COTIZACIONES EN VIVO
+    ====================================================================== -->
+    <div id="barra-mercado" class="w-full bg-[#0b0b0d] border-b border-neutral-800/90 text-xs font-mono text-neutral-300 select-none">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-4">
+
+            <!-- Bloque izquierdo fijo: Estado del mercado + Dólares -->
+            <div class="flex items-center gap-3 shrink-0 pr-4 border-r border-neutral-800">
+                <span id="badge-mercado-live" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 text-[11px] font-semibold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    MERCADO LIVE
+                </span>
+
+                <span id="badge-mercado-cerrado" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-900 text-neutral-500 border border-neutral-800 text-[11px] tracking-wide">
+                    MERCADO CERRADO · 10:30–18:00 ARG
+                </span>
+
+                <div class="hidden sm:flex items-center gap-3.5 pl-1">
+                    <span><span class="text-neutral-500">MEP:</span> <strong id="cot-mep" class="text-white">$--</strong></span>
+                    <span><span class="text-neutral-500">CCL:</span> <strong id="cot-ccl" class="text-white">$--</strong></span>
+                    <span><span class="text-neutral-500">OFICIAL:</span> <strong id="cot-oficial" class="text-white">$--</strong></span>
+                </div>
+            </div>
+
+            <!-- Bloque derecho deslizante: Acciones, ETFs, ADRs y BTC -->
+            <div class="relative flex-1 overflow-hidden">
+                <div id="ticker-marquee" class="animate-ticker items-center gap-6 whitespace-nowrap">
+                    <span class="text-neutral-500">Cargando cotizaciones del mercado...</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         2. NAVBAR MINIMALISTA ARQUITECTÓNICA
+    ====================================================================== -->
+    <header id="navbar" class="relative w-full transition-all duration-300 bg-sbb-black/80 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo Geométrico SBB Inversiones -->
+            <a href="#" class="flex items-center gap-3.5 group">
+                <div class="w-10 h-10 bg-sbb-yellow rounded-lg flex items-center justify-center relative overflow-hidden transition-transform duration-300 group-hover:rotate-3">
+                    <!-- Barras ascendentes geométricas -->
+                    <svg class="w-6 h-6 text-sbb-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                        <path d="M4 18h16" />
+                        <path d="M6 14v-3" />
+                        <path d="M12 14V8" />
+                        <path d="M18 14V5" />
+                        <path d="M15 5h3v3" />
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-extrabold text-xl tracking-tight leading-none text-white">
+                        SBB
+                    </span>
+                    <span class="font-mono text-[10px] tracking-[0.25em] text-neutral-400 uppercase mt-1">
+                        INVERSIONES
+                    </span>
+                </div>
+            </a>
+
+            <!-- Navegación Desktop -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-300">
+                <a href="#servicios" class="hover:text-sbb-yellow transition-colors">Quién Soy</a>
+                <a href="#diferencial" class="hover:text-sbb-yellow transition-colors">Enfoque Contable</a>
+                <a href="#simulador" class="hover:text-sbb-yellow transition-colors flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sbb-yellow"></span>
+                    Simulador
+                </a>
+                <a href="#metodologia" class="hover:text-sbb-yellow transition-colors">Preguntas frecuentes</a>
+            </nav>
+
+            <!-- CTA Navbar + Mobile Trigger -->
+            <div class="flex items-center gap-3">
+                <a href="#contacto" class="hidden sm:inline-flex items-center gap-2 bg-sbb-yellow hover:bg-white text-sbb-black font-heading font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-lg transition-all duration-300 shadow-[0_0_20px_rgba(250,204,21,0.25)] hover:shadow-[0_0_25px_rgba(255,255,255,0.4)]">
+                    <span>Agendar Diagnóstico</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </a>
+                <button id="mobile-menu-btn" aria-label="Abrir menú" class="md:hidden p-2.5 rounded-lg border border-neutral-800 text-white hover:border-sbb-yellow hover:text-sbb-yellow transition-colors">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden md:hidden bg-sbb-dark border-b border-neutral-800 px-6 py-6 space-y-4">
+            <a href="#servicios" class="block text-base font-medium text-neutral-200 hover:text-sbb-yellow">Quién Soy</a>
+            <a href="#diferencial" class="block text-base font-medium text-neutral-200 hover:text-sbb-yellow">Enfoque Contador + Finanzas</a>
+            <a href="#simulador" class="block text-base font-medium text-sbb-yellow">Simulador de Patrimonio</a>
+            <a href="#metodologia" class="block text-base font-medium text-neutral-200 hover:text-sbb-yellow">Preguntas frecuentes</a>
+            <div class="pt-2">
+                <a href="#contacto" class="w-full flex items-center justify-center gap-2 bg-sbb-yellow text-sbb-black font-heading font-bold text-sm uppercase tracking-wider px-5 py-3.5 rounded-lg">
+                    <span>Solicitar Consultoría</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         3. HERO IMPACTANTE CON CANVAS FINANCIERO INTERACTIVO
+    ====================================================================== -->
+    <section class="relative min-h-screen pt-32 pb-20 flex items-center overflow-hidden bg-sbb-black">
+        <!-- Canvas Interactivo de Velas Japonesas, Nodos y Curvas de Rendimiento -->
+        <canvas id="hero-finance-canvas" class="absolute inset-0 w-full h-full pointer-events-auto z-0"></canvas>
+        
+        <!-- Gradiente de viñeta para legibilidad extrema -->
+        <div class="absolute inset-0 bg-gradient-to-r from-sbb-black via-sbb-black/85 to-sbb-black/40 pointer-events-none z-0"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-sbb-black via-transparent to-sbb-black/60 pointer-events-none z-0"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Columna Principal Hero -->
+                <div class="lg:col-span-8 space-y-8">
+                    <!-- Titular Editorial de Alto Contraste -->
+                    <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-[68px] leading-[1.04] tracking-tight text-white">
+                        Asesoría financiera, contable y <br class="hidden sm:block" />
+                        <span class="text-sbb-yellow">estratégica.</span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-neutral-300 max-w-2xl leading-relaxed font-light">
+                        Transformación de tus ingresos corrientes en patrimonio sólido. Gestión de tu flujo de caja, diseño de carteras personalizadas en <span class="text-white font-medium border-b border-sbb-yellow">Balanz</span>.   
+                    </p>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                        <a href="#simulador" class="group inline-flex items-center justify-center gap-3 bg-sbb-yellow hover:bg-white text-sbb-black font-heading font-bold text-sm uppercase tracking-wider px-7 py-4 rounded-xl transition-all duration-300 shadow-[0_10px_30px_rgba(250,204,21,0.25)]">
+                            <span>Proyectar mi Capital</span>
+                            <i data-lucide="trending-up" class="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"></i>
+                        </a>
+                        <a href="#contacto" class="inline-flex items-center justify-center gap-3 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-sbb-yellow text-white font-heading font-semibold text-sm uppercase tracking-wider px-7 py-4 rounded-xl backdrop-blur-sm transition-all duration-300">
+                            <span>Agendar Reunión</span>
+                            <i data-lucide="calendar" class="w-4 h-4 text-sbb-yellow"></i>
+                        </a>
+                    </div>
+
+                    <!-- KPIs Rápidos en el Hero -->
+                    <div class="grid grid-cols-3 gap-4 sm:gap-8 pt-8 border-t border-white/10 max-w-2xl">
+                        <div>
+                            <div class="font-mono text-2xl sm:text-3xl font-bold text-sbb-yellow flex items-baseline">
+                                +<span class="kpi-counter" data-target="100">0</span>%
+                            </div>
+                            <p class="text-xs sm:text-sm text-neutral-400 mt-1">Trazabilidad Fiscal y Contable</p>
+                        </div>
+                        <div>
+                            <div class="font-mono text-2xl sm:text-3xl font-bold text-white flex items-baseline">
+                                <span class="kpi-counter" data-target="24">0</span>/7
+                            </div>
+                            <p class="text-xs sm:text-sm text-neutral-400 mt-1">Liquidez en FCI & Mercado</p>
+                        </div>
+                        <div>
+                            <div class="font-mono text-2xl sm:text-3xl font-bold text-white flex items-baseline">
+                                USD<span class="text-sbb-yellow ml-1">/ARS</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-neutral-400 mt-1">Carteras Bimonetarias</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha Hero: Imagen y Frase de Warren Buffett -->
+                <div class="lg:col-span-4">
+                    <div class="relative max-w-md mx-auto w-full">
+                        <div class="absolute -top-4 -left-4 w-full h-full border-2 border-sbb-yellow/60 rounded-2xl z-0"></div>
+                        <div class="absolute -bottom-4 -right-4 w-2/3 h-2/3 bg-sbb-yellow rounded-2xl z-0"></div>
+
+                        <div class="relative z-10 rounded-2xl overflow-hidden shadow-2xl border border-neutral-800 editorial-container">
+                            <img 
+                                src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80" 
+                                alt="Arquitectura corporativa moderna representando solidez financiera"
+                                onerror="this.src='https://placehold.co/800x1000/0A0A0A/FACC15?text=SBB+Inversiones'"
+                                class="w-full h-[460px] object-cover editorial-img"
+                            >
+                            <div class="absolute bottom-0 inset-x-0 bg-sbb-black/95 text-white p-6 border-t-2 border-sbb-yellow">
+                                <p class="font-heading font-bold text-lg leading-snug">
+                                    Warren Buffett: "Regla número uno: nunca pierdas dinero. Regla número dos: nunca olvides la regla número uno."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         4. CINTA DE ECOSISTEMA FINANCIERO & INSTRUMENTOS
+    ====================================================================== -->
+    <section class="bg-sbb-yellow text-sbb-black py-5 border-y border-black overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-6 font-mono text-xs sm:text-sm font-bold tracking-wider uppercase">
+                <span>DÓLAR MEP & CCL</span>
+                <span class="hidden sm:inline text-black/40">/</span>
+                <span>FONDOS COMUNES (FCI)</span>
+                <span class="hidden sm:inline text-black/40">/</span>
+                <span>BONOS & OBLIGACIONES NEGOCIABLES</span>
+                <span class="hidden sm:inline text-black/40">/</span>
+                <span>ACCIONES & CEDEARS</span>
+                <span class="hidden sm:inline text-black/40">/</span>
+                <span>CAUCIONES</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         5. PERFIL PROFESIONAL: ¿QUIÉN SOY?
+    ====================================================================== -->
+    <section id="servicios" class="py-24 sm:py-32 bg-sbb-black bg-grid-pattern relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Encabezado de Sección -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2 font-mono text-xs text-sbb-yellow uppercase tracking-widest mb-3">
+                        <span class="w-8 h-[1px] bg-sbb-yellow"></span>
+                    </div>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight">
+                        Gestión del flujo monetario para <br class="hidden sm:block" />
+                        <span class="text-sbb-yellow">hacer rendir</span> cada peso y dólar.
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Tarjeta Única de Perfil Profesional -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="md:col-span-12 bento-card rounded-2xl p-8 sm:p-10 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <img 
+                                    src="foto-santiago.jpg" 
+                                    alt="Santiago Barreña Baroni"
+                                    onerror="this.style.display='none'"
+                                    class="w-16 h-16 rounded-xl object-cover border border-sbb-yellow/50 shrink-0"
+                                >
+                                <div>
+                                    <span class="font-mono text-[11px] text-sbb-yellow uppercase tracking-widest block mb-1">PERFIL PROFESIONAL</span>
+                                    <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">
+                                        ¿QUIÉN SOY?
+                                    </h3>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-sbb-yellow text-sbb-black flex items-center justify-center shrink-0">
+                                <i data-lucide="user-check" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3.5 text-neutral-300 text-sm sm:text-base leading-relaxed mb-6">
+                            <p>
+                                Soy <strong class="text-white font-semibold">Santiago Barreña Baroni</strong>, Contador Público egresado de la <strong class="text-white font-semibold">Universidad de Buenos Aires</strong>. Mi camino en el mundo de las finanzas comenzó en 2016 en el sector corporativo, donde adquirí una sólida experiencia en gestión financiera. Desde 2022, trabajo de manera independiente como <strong class="text-white font-semibold">asesor financiero</strong>, ayudando tanto a personas como a empresas a optimizar sus inversiones y tomar decisiones estratégicas con confianza.
+                            </p>
+                            <p>
+                                Como asesor financiero, me encuentro <strong class="text-white font-semibold">matriculado en la Comisión Nacional de Valores (CNV)</strong>, lo que garantiza que mi trabajo se desarrolla dentro del marco normativo y con los más altos estándares profesionales.
+                            </p>
+                            <p>
+                                Actualmente, me encuentro finalizando una <strong class="text-white font-semibold">Maestría en Finanzas</strong> de la <strong class="text-white font-semibold">Universidad de San Andrés</strong> para seguir ampliando mis conocimientos y ofrecer un asesoramiento aún más especializado.
+                            </p>
+                            <p>
+                                Mi enfoque se basa en la transparencia, la planificación estratégica y un análisis detallado de cada situación, siempre con el objetivo de generar valor para mis clientes.
+                            </p>
+                            <p class="text-white font-medium">
+                                Si deseas mejorar la administración de tus finanzas o dar el siguiente paso en tus inversiones, estoy para ayudarte.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-6 border-t border-neutral-800 font-mono text-xs">
+                        <div class="bg-black/60 px-3 py-2 rounded-lg border border-neutral-800 text-neutral-300">
+                            <span class="text-sbb-yellow">✓</span> Contador Público
+                        </div>
+                        <div class="bg-black/60 px-3 py-2 rounded-lg border border-neutral-800 text-neutral-300">
+                            <span class="text-sbb-yellow">✓</span> Máster en Finanzas
+                        </div>
+                        <div class="bg-black/60 px-3 py-2 rounded-lg border border-neutral-800 text-neutral-300 col-span-2 sm:col-span-1">
+                            <span class="text-sbb-yellow">✓</span> Asesor Financiero
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         6. SECCIÓN CONTRASTE BLANCO PURO: METODOLOGÍA DE TRABAJO
+    ====================================================================== -->
+    <section id="diferencial" class="py-24 sm:py-32 bg-sbb-offwhite text-sbb-black bg-grid-light relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                
+                <!-- Columna Argumental -->
+                <div class="lg:col-span-12 space-y-8 reveal">
+                    <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-sbb-black leading-[1.08] tracking-tight">
+                        ¿Por qué elegir <span class="underline decoration-sbb-yellow decoration-8 underline-offset-4">SBB INVERSIONES</span>?
+                    </h2>
+
+                    <p class="text-neutral-700 text-base sm:text-lg leading-relaxed">
+                        Un proceso claro, ordenado y sin improvisación para que cada decisión financiera tenga respaldo contable desde el primer día:
+                    </p>
+
+                    <div class="space-y-5">
+                        <div class="flex items-start gap-4 p-5 rounded-xl bg-white border border-black/10 shadow-sm hover:border-black transition-colors">
+                            <div class="w-10 h-10 rounded-lg bg-sbb-black text-sbb-yellow font-mono font-bold flex items-center justify-center shrink-0">
+                                1
+                            </div>
+                            <div>
+                                <h4 class="font-heading font-bold text-lg text-sbb-black">Asesoramiento financiero personalizado, profesional y regulado</h4>
+                                <p class="text-sm text-neutral-600 mt-1">
+                                    Trabajamos junto a cada cliente para desarrollar un plan de inversión personalizado que se alinee con sus objetivos financieros a corto, mediano y largo plazo.
+                                    En SBB Inversiones, creemos que cada persona merece una estrategia financiera adaptada a sus necesidades individuales y a sus objetivos particulares. Estamos matriculados en la Comisión Nacional de Valores (CNV) asegurando que todas nuestras recomendaciones cumplen con los más altos estándares del mercado.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-5 rounded-xl bg-white border border-black/10 shadow-sm hover:border-black transition-colors">
+                            <div class="w-10 h-10 rounded-lg bg-sbb-black text-sbb-yellow font-mono font-bold flex items-center justify-center shrink-0">
+                                2
+                            </div>
+                            <div>
+                                <h4 class="font-heading font-bold text-lg text-sbb-black">Análisis de mercado y estrategia</h4>
+                                <p class="text-sm text-neutral-600 mt-1">
+                                    Realizamos un exhaustivo análisis del mercado de capitales para identificar oportunidades de inversión que maximicen el potencial de crecimiento de nuestros clientes. Nuestra estrategia se basa en la búsqueda constante de las mejores oportunidades y en la gestión proactiva de riesgos.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-5 rounded-xl bg-white border border-black/10 shadow-sm hover:border-black transition-colors">
+                            <div class="w-10 h-10 rounded-lg bg-sbb-black text-sbb-yellow font-mono font-bold flex items-center justify-center shrink-0">
+                                3
+                            </div>
+                            <div>
+                                <h4 class="font-heading font-bold text-lg text-sbb-black">Experiencia comprobada y formación constante</h4>
+                                <p class="text-sm text-neutral-600 mt-1">
+                                    Más de 8 años en finanzas corporativas e inversiones nos respaldan, brindando soluciones estratégicas tanto a individuos como a empresas.
+                                    Nos mantenemos actualizados con las últimas novedades del mercado y en continua capacitación, porque creemos que un buen asesor nunca deja de aprender.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-5 rounded-xl bg-white border border-black/10 shadow-sm hover:border-black transition-colors">
+                            <div class="w-10 h-10 rounded-lg bg-sbb-black text-sbb-yellow font-mono font-bold flex items-center justify-center shrink-0">
+                                4
+                            </div>
+                            <div>
+                                <h4 class="font-heading font-bold text-lg text-sbb-black">Decisiones informadas, no impulsivas</h4>
+                                <p class="text-sm text-neutral-600 mt-1">
+                                    Diseñamos estrategias a medida de cada cliente, priorizando la planificación y la optimización de riesgos. Tu éxito financiero es nuestra prioridad.
+                                    Te acompañamos en cada paso, para que tu dinero trabaje para vos y no al revés.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         7. SIMULADOR INTERACTIVO DE INTERÉS COMPUESTO & PATRIMONIO
+    ====================================================================== -->
+    <section id="simulador" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+        <!-- Encabezado de la sección -->
+        <div class="max-w-3xl mb-10 sm:mb-12">
+            <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight mb-4">
+                Proyectá el potencial de tu <span class="text-sbb-yellow">patrimonio</span>
+            </h2>
+            <p class="font-sans text-neutral-400 text-base sm:text-lg leading-relaxed">
+                Compará el impacto de dejar tus ahorros inmovilizados frente a una cartera administrada profesionalmente con interés compuesto en dólares.
+            </p>
+        </div>
+
+        <!-- Contenedor principal -->
+        <div class="bg-[#0d0d0f] border border-neutral-800/90 rounded-2xl p-6 sm:p-8 shadow-2xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- Columna izquierda: Controles manuales -->
+                <div class="lg:col-span-5 space-y-5 font-sans">
+                    <div>
+                        <label for="input-inicial" class="block font-mono text-xs uppercase tracking-wider text-neutral-400 mb-2">
+                            Patrimonio Inicial (USD)
+                        </label>
+                        <div class="flex items-center bg-[#121215] border border-neutral-800 focus-within:border-sbb-yellow rounded-xl px-4 py-3 transition-colors">
+                            <span class="font-mono text-xs text-neutral-500 mr-3 select-none">USD</span>
+                            <input
+                                id="input-inicial"
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                step="100"
+                                value="1000"
+                                class="w-full bg-transparent text-white font-mono text-lg focus:outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="input-mensual" class="block font-mono text-xs uppercase tracking-wider text-neutral-400 mb-2">
+                            Aporte Mensual (USD)
+                        </label>
+                        <div class="flex items-center bg-[#121215] border border-neutral-800 focus-within:border-sbb-yellow rounded-xl px-4 py-3 transition-colors">
+                            <span class="font-mono text-xs text-neutral-500 mr-3 select-none">USD</span>
+                            <input
+                                id="input-mensual"
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                step="50"
+                                value="100"
+                                class="w-full bg-transparent text-white font-mono text-lg focus:outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label for="input-tasa" class="font-mono text-xs uppercase tracking-wider text-neutral-400">
+                                Tasa Anual Estimada (%)
+                            </label>
+                        </div>
+                        <div class="flex items-center bg-[#121215] border border-neutral-800 focus-within:border-sbb-yellow rounded-xl px-4 py-3 transition-colors">
+                            <input
+                                id="input-tasa"
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                max="100"
+                                step="0.1"
+                                value="11"
+                                class="w-full bg-transparent text-white font-mono text-lg focus:outline-none"
+                            />
+                            <span class="font-mono text-sm text-neutral-500 ml-3 select-none">%</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="input-anios" class="block font-mono text-xs uppercase tracking-wider text-neutral-400 mb-2">
+                            Horizonte de Inversión (Años)
+                        </label>
+                        <div class="flex items-center bg-[#121215] border border-sbb-yellow/70 focus-within:border-sbb-yellow rounded-xl px-4 py-3 transition-colors">
+                            <input
+                                id="input-anios"
+                                type="number"
+                                inputmode="numeric"
+                                min="1"
+                                max="50"
+                                step="1"
+                                value="15"
+                                class="w-full bg-transparent text-white font-mono text-lg focus:outline-none"
+                            />
+                            <span class="font-mono text-xs text-neutral-400 ml-3 select-none">Años</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna derecha: KPIs y Gráfico -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-[#121215] border border-neutral-800/90 rounded-xl p-4">
+                            <p class="font-sans text-xs text-neutral-400">Capital Aportado</p>
+                            <p id="res-aportado" class="font-mono font-bold text-xl text-white mt-1.5">USD 19.000</p>
+                        </div>
+
+                        <div class="bg-[#121215] border border-neutral-800/90 rounded-xl p-4">
+                            <p class="font-sans text-xs text-neutral-400">Ganancia por Interés</p>
+                            <p id="res-interes" class="font-mono font-bold text-xl text-emerald-400 mt-1.5">+USD 31.637</p>
+                        </div>
+
+                        <div class="bg-[#14130d] border border-sbb-yellow/70 rounded-xl p-4">
+                            <p class="font-sans text-xs text-sbb-yellow">Patrimonio Final SBB</p>
+                            <p id="res-final" class="font-mono font-extrabold text-xl text-sbb-yellow mt-1.5">USD 50.637</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#121215] border border-neutral-800/90 rounded-xl p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs font-mono">
+                            <div class="flex items-center gap-4">
+                                <span class="flex items-center gap-2 text-sbb-yellow">
+                                    <span class="w-3 h-0.5 bg-sbb-yellow inline-block"></span>
+                                    Cartera Gestionada
+                                </span>
+                                <span class="flex items-center gap-2 text-neutral-400">
+                                    <span class="w-3 h-0.5 border-t border-dashed border-neutral-500 inline-block"></span>
+                                    Ahorro sin Invertir
+                                </span>
+                            </div>
+                            <span id="label-tasa-activa" class="text-neutral-500">Tasa: 11% anual</span>
+                        </div>
+                        <canvas id="canvas-simulador" class="w-full h-64 block"></canvas>
+                    </div>
+
+                    <p class="font-sans text-xs text-neutral-500 leading-relaxed">
+                        Los valores y proyecciones mostrados en esta simulación son únicamente ilustrativos y de carácter informativo. No constituyen una recomendación de inversión ni garantizan rendimientos futuros.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         8. ACCESO COMPACTO A PREGUNTAS FRECUENTES + VENTANA MODAL
+    ====================================================================== -->
+    <section id="metodologia" class="py-12 bg-sbb-dark border-t border-neutral-900">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <button
+                id="btn-abrir-faq"
+                type="button"
+                class="w-full group flex items-center justify-between gap-4 p-6 sm:p-8 rounded-2xl bg-sbb-black border border-neutral-800 hover:border-sbb-yellow transition-all duration-300 text-left cursor-pointer shadow-lg"
+            >
+                <div class="flex items-center gap-4 sm:gap-5">
+                    <div class="w-12 h-12 rounded-xl bg-sbb-yellow/10 border border-sbb-yellow/40 text-sbb-yellow group-hover:bg-sbb-yellow group-hover:text-sbb-black flex items-center justify-center shrink-0 transition-colors">
+                        <i data-lucide="help-circle" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="font-mono text-[11px] text-sbb-yellow uppercase tracking-widest block mb-1">
+                            CENTRO DE AYUDA
+                        </span>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white group-hover:text-sbb-yellow transition-colors">
+                            Preguntas frecuentes
+                        </h2>
+                    </div>
+                </div>
+
+                <span class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-neutral-400 group-hover:text-sbb-yellow transition-colors shrink-0">
+                    <span class="hidden sm:inline">Ver respuestas</span>
+                    <span class="w-9 h-9 rounded-lg bg-neutral-900 border border-neutral-800 group-hover:border-sbb-yellow flex items-center justify-center">
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </span>
+                </span>
+            </button>
+        </div>
+    </section>
+
+    <!-- MODAL FLOTANTE DE PREGUNTAS FRECUENTES (OCULTO POR DEFECTO) -->
+    <div
+        id="modal-faq"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-faq-titulo"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
+    >
+        <div class="relative w-full max-w-3xl max-h-[85vh] flex flex-col rounded-3xl bg-[#0d0d0f] border border-neutral-800 shadow-2xl overflow-hidden">
+            
+            <!-- Encabezado fijo del Modal -->
+            <div class="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-neutral-800 bg-sbb-black">
+                <div>
+                    <span class="font-mono text-[11px] text-sbb-yellow uppercase tracking-widest">SBB INVERSIONES</span>
+                    <h3 id="modal-faq-titulo" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">
+                        Preguntas frecuentes
+                    </h3>
+                </div>
+                <button
+                    id="btn-cerrar-faq"
+                    type="button"
+                    aria-label="Cerrar preguntas frecuentes"
+                    class="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-sbb-black hover:bg-sbb-yellow hover:border-sbb-yellow flex items-center justify-center transition-colors cursor-pointer"
+                >
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Lista scrolleable de preguntas y respuestas -->
+            <div id="faq-modal-lista" class="p-6 sm:p-8 overflow-y-auto space-y-3.5"></div>
+
+            <!-- Pie del Modal con acceso rápido a WhatsApp -->
+            <div class="px-6 sm:px-8 py-4 border-t border-neutral-800 bg-sbb-black flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <span class="text-neutral-400">¿Tenés otra consulta puntual sobre tu cartera?</span>
+                <a
+                    href="#contacto"
+                    id="faq-ir-contacto"
+                    class="inline-flex items-center gap-2 font-mono font-bold text-sbb-yellow hover:underline uppercase tracking-wider"
+                >
+                    <span>Ir a contacto directo</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            // EDITÁ ACÁ TUS PREGUNTAS Y RESPUESTAS (11 EN TOTAL)
+            const FAQ_ITEMS = [
+                {
+                    pregunta: '¿Qué debo saber antes de comenzar a invertir?',
+                    respuesta: 'Cuál es tu objetivo de inversión. Luego, con nuestro asesoramiento podremos definir tu perfil de riesgo y encontrar los instrumentos financieros que mejor se adapten a tu necesidad.'
+                },
+                {
+                    pregunta: '¿Debo tener una cuenta comitente?',
+                    respuesta: 'Sí, para invertir en el mercado de capitales es necesario tener una cuenta comitente en una ALyC (sociedad de bolsa), ya sea para invertir tu dinero o para buscar financiación. Pero si aun no tenés, la abrís directamente con nuestra ayuda.'
+                },
+                {
+                    pregunta: '¿Qué necesito para abrir una cuenta?',
+                    respuesta: 'Es necesario el DNI, cuenta bancaria o billetera virtual para ingreso/retiro de dinero y documentación respaldatoria (recibos de sueldo/jubilación, declaración jurada de ganancias/bienes personales, certificación contable de origen de fondos, título de compra/venta de vehículo, inmuebles, etc; o cualquier otra documentación que justifique el origen de los fondos).'
+                },
+                {
+                    pregunta: '¿Qué es una ALyC?',
+                    respuesta: 'Un Agente de Liquidación y Compensación (ALyC) es una sociedad que actúa como intermediaria entre los inversores o las empresas y los mercados. También son conocidas como sociedades de bolsa o broker de bolsa.'
+                },
+                {
+                    pregunta: '¿Con cuál ALyC trabajan? ¿Qué pasa si ya poseo una cuenta comitente?',
+                    respuesta: 'Actualmente trabajamos con Balanz Capital Valores e Inviu. Si aun no contas con una cuenta comitente, puedes ponerte en contacto con nosotros para gestionar la apertura de una nueva. Si ya contas con cuenta en Balanz o Inviu, puedes pedir la reasignación de asesor para comenzar a trabajar con nosotros. Si este es tu caso, ponte en contacto con nosotros. Si posees una cuenta comitente en otra ALyC, se puede pedir la transferencia de los títulos a la nueva cuenta comitente. Este proceso demora unos días.'
+                },
+                {
+                    pregunta: '¿Puedo abrir una cuenta junto a otra persona?',
+                    respuesta: 'Sí, podes abrir una cuenta junto a otro cotitular. Una vez abierta la cuenta comitente no se puede modificar la titularidad de ésta, por lo cual, si luego deseas agregar o quitar a un cotitular, se debe abrir una nueva cuenta comitente.'
+                },
+                {
+                    pregunta: '¿Cuáles son los riesgos al invertir?',
+                    respuesta: 'Existen riesgos inherentes a cada instrumento y riesgos sistémicos. Podemos mencionar riesgos de mercado, de liquidez, inflación, tipo de cambio, empresarial, sistémico y de tasas de interés. Parte de nuestro trabajo es mitigar estos riesgos, diversificando tu cartera de inversión, invirtiendo a largo plazo y analizando todas las variables antes de invertir para seguir una estrategia en lugar de dejarse llevar por las emociones.'
+                },
+                {
+                    pregunta: '¿Cuál es el mínimo para comenzar a invertir?',
+                    respuesta: 'En Argentina no hay mínimos para invertir y el monto dependerá del instrumento que deseas adquirir. Para las cuentas en el exterior, en algunos casos aplican mínimos de inversión. Para más información sobre este punto, ponte en contacto con nosotros.'
+                },
+                {
+                    pregunta: '¿Cuál es el costo que tengo al invertir?',
+                    respuesta: 'El arancel que aplica a cada operación en el mercado, que se abona únicamente al operar (compra y/o venta) y que está incluido en el boleto de la operación. En el caso de los fondos comunes de inversión, cada uno tiene su propio arancel y está incluido dentro del valor de la cuotaparte, por lo que será proporcional al tiempo que permanezcas invertido. Nuestro honorario dependerá de las necesidades de cada inversor; si requiere asistencia y seguimiento activo de la cuenta o no.'
+                },
+                {
+                    pregunta: '¿Puedo abrir una cuenta de inversión en el exterior?',
+                    respuesta: 'Sí. En el caso que desees invertir en instrumentos que no cotizan en la bolsa argentina, se puede abrir una cuenta en el exterior para acceder a todos los instrumentos de la bolsa estadounidense. Para más información sobre este punto, ponte en contacto con nosotros.'
+                },
+                {
+                    pregunta: '¿Quién los regula?',
+                    respuesta: 'Las ALyC están reguladas por la Comisión Nacional de Valores (CNV) y por la Unidad de Información Financiera (UIF). Nosotros como Asesores Financieros y Agente Productor, también estamos matriculados bajo la órbita de CNV.'
+                }
+            ];
+
+            const modal = document.getElementById('modal-faq');
+            const btnAbrir = document.getElementById('btn-abrir-faq');
+            const btnCerrar = document.getElementById('btn-cerrar-faq');
+            const btnIrContacto = document.getElementById('faq-ir-contacto');
+            const lista = document.getElementById('faq-modal-lista');
+
+            if (!modal || !btnAbrir || !lista) return;
+
+            // Renderizar preguntas dentro del modal
+            lista.innerHTML = FAQ_ITEMS.filter((item) => item.pregunta.trim() || item.respuesta.trim()).map((item) => `
+                <div class="faq-item rounded-2xl bg-sbb-black border border-neutral-800 transition-colors overflow-hidden">
+                    <button
+                        type="button"
+                        aria-expanded="false"
+                        class="faq-q w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                    >
+                        <span class="font-heading font-bold text-base text-white">${item.pregunta}</span>
+                        <span class="faq-plus w-7 h-7 rounded-lg bg-neutral-900 border border-neutral-800 text-sbb-yellow flex items-center justify-center shrink-0 font-mono text-base transition-colors">+</span>
+                    </button>
+                    <div class="faq-a hidden px-5 pb-5 pt-1 text-neutral-400 text-sm leading-relaxed border-t border-neutral-900">
+                        ${item.respuesta}
+                    </div>
+                </div>
+            `).join('');
+
+            // Abrir / cerrar cada respuesta dentro del modal
+            lista.querySelectorAll('.faq-q').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const card = btn.closest('.faq-item');
+                    const resp = card.querySelector('.faq-a');
+                    const plus = btn.querySelector('.faq-plus');
+                    const abierto = !resp.classList.contains('hidden');
+
+                    resp.classList.toggle('hidden');
+                    btn.setAttribute('aria-expanded', String(!abierto));
+
+                    if (!abierto) {
+                        card.classList.add('border-sbb-yellow');
+                        plus.textContent = '−';
+                        plus.classList.add('bg-sbb-yellow', 'text-sbb-black', 'border-sbb-yellow');
+                    } else {
+                        card.classList.remove('border-sbb-yellow');
+                        plus.textContent = '+';
+                        plus.classList.remove('bg-sbb-yellow', 'text-sbb-black', 'border-sbb-yellow');
+                    }
+                });
+            });
+
+            function abrirModal() {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+                if (window.lucide) lucide.createIcons();
+            }
+
+            function cerrarModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            btnAbrir.addEventListener('click', abrirModal);
+            btnCerrar?.addEventListener('click', cerrarModal);
+            btnIrContacto?.addEventListener('click', () => {
+                cerrarModal();
+                document.body.style.overflow = '';
+            });
+
+            // Cerrar al hacer clic fuera de la caja o presionar Escape
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) cerrarModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    cerrarModal();
+                }
+            });
+        })();
+    </script>
+
+    <!-- =====================================================================
+         9. CONTACTO & AGENDAR CONSULTORÍA ESTRATÉGICA
+    ====================================================================== -->
+    <section id="contacto" class="py-24 sm:py-32 bg-sbb-black relative overflow-hidden border-t border-neutral-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="bg-sbb-yellow rounded-3xl p-8 sm:p-14 text-sbb-black shadow-2xl overflow-hidden relative">
+                
+                <!-- Patrón geométrico de fondo en la tarjeta amarilla -->
+                <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none">
+                    <svg width="400" height="400" viewBox="0 0 200 200" fill="none">
+                        <circle cx="150" cy="150" r="120" stroke="#0A0A0A" stroke-width="20"/>
+                        <circle cx="150" cy="150" r="70" stroke="#0A0A0A" stroke-width="15"/>
+                    </svg>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-10 items-center relative z-10">
+                    
+                    <!-- Texto CTA -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <h2 class="font-display font-extrabold text-3xl sm:text-5xl leading-[1.06] tracking-tight text-sbb-black">
+                            Empezá a gestionar tus ingresos con criterio profesional.
+                        </h2>
+                        <p class="text-neutral-900 text-base sm:text-lg font-medium leading-relaxed">
+                            No dudes en contactarme para analizar tu situación actual y estructurar tu plan de inversión en Balanz y el mercado de capitales.
+                        </p>
+
+                        <div class="space-y-3 pt-2 font-mono text-xs sm:text-sm font-semibold">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-sbb-black text-sbb-yellow flex items-center justify-center">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </span>
+                                <span>Asesoramiento 100% personalizado</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-sbb-black text-sbb-yellow flex items-center justify-center">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </span>
+                                <span>Apertura y gestión en Balanz</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulario Oscuro de Alto Contraste -->
+                    <div class="lg:col-span-6">
+                        <div id="contact-form" class="bg-sbb-black text-white p-6 sm:p-8 rounded-2xl shadow-2xl space-y-4">
+                            <a href="https://wa.me/5491155070616?text=Hola%2C%20me%20interesa%20coordinar%20una%20charla%20por%20mensaje%20sobre%20inversiones%20en%20Balanz." target="_blank" rel="noopener noreferrer" class="w-full bg-sbb-yellow hover:bg-white text-sbb-black font-heading font-bold text-sm uppercase tracking-wider py-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
+                                <span>Escribir por WhatsApp</span>
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </a>
+                            <p class="text-xs text-neutral-400 text-center leading-relaxed">
+                                Sin compromiso ni mínimos obligatorios. Te respondemos por mensaje para entender tu perfil.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         10. FOOTER CORPORATIVO MINIMALISTA
+    ====================================================================== -->
+    <footer class="bg-sbb-black border-t border-neutral-900 pt-16 pb-10 text-neutral-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pb-12 border-b border-neutral-900">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-9 h-9 bg-sbb-yellow rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-sbb-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                            <path d="M4 18h16" />
+                            <path d="M6 14v-3" />
+                            <path d="M12 14V8" />
+                            <path d="M18 14V5" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-lg text-white">SBB INVERSIONES</span>
+                        <p class="font-mono text-[11px] text-neutral-500">Santiago Barreña Baroni - Contador Público</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8">
+                    <div class="flex flex-wrap gap-6 text-xs font-mono uppercase tracking-wider">
+                        <a href="#servicios" class="hover:text-sbb-yellow transition-colors">Quién Soy</a>
+                        <a href="#diferencial" class="hover:text-sbb-yellow transition-colors">Enfoque Contable</a>
+                        <a href="#simulador" class="hover:text-sbb-yellow transition-colors">Simulador</a>
+                        <a href="#contacto" class="hover:text-sbb-yellow transition-colors">Contacto</a>
+                    </div>
+
+                    <!-- Logos de WhatsApp e Instagram -->
+                    <div class="flex items-center gap-3">
+                        <a href="https://wa.me/5491155070616?text=Hola%20SBB%20Inversiones,%20quiero%20consultar%20por%20asesoramiento."
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="WhatsApp"
+                           title="WhatsApp"
+                           class="w-10 h-10 rounded-lg bg-neutral-900 border border-neutral-800 text-sbb-yellow hover:bg-sbb-yellow hover:text-sbb-black transition-colors flex items-center justify-center">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.418A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/>
+                            </svg>
+                        </a>
+
+                        <a href="https://instagram.com/sbbinversiones"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Instagram"
+                           title="Instagram"
+                           class="w-10 h-10 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-300 hover:border-sbb-yellow hover:text-sbb-yellow transition-colors flex items-center justify-center">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-neutral-600">
+                <p>© <span id="current-year"></span> SBB Inversiones. Todos los derechos reservados.</p>
+                <p class="max-w-xl text-center sm:text-right">
+                    Operativa canalizada a través de Agentes de Liquidación y Compensación (ALyCs) registrados ante la CNV (Balanz Capital Valores S.A.U.).
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón Flotante WhatsApp Estilizado Negro & Amarillo -->
+    <a href="#contacto" aria-label="Contactar a SBB Inversiones" class="fixed bottom-6 right-6 z-40 group flex items-center gap-3 bg-sbb-black border-2 border-sbb-yellow text-white pl-4 pr-3 py-3 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.8)] hover:bg-sbb-yellow hover:text-sbb-black transition-all duration-300">
+        <span class="font-mono text-xs font-bold tracking-wider hidden sm:inline">CONSULTA DIRECTA</span>
+        <span class="w-9 h-9 rounded-full bg-sbb-yellow text-sbb-black group-hover:bg-sbb-black group-hover:text-sbb-yellow flex items-center justify-center transition-colors">
+            <i data-lucide="message-square" class="w-4 h-4"></i>
+        </span>
+    </a>
+
+    <!-- =====================================================================
+         JAVASCRIPT COMPLETO: BARRA DE MERCADO, SIMULADOR Y ANIMACIONES
+    ====================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Inicializar iconos Lucide y año en el footer
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            const elYear = document.getElementById('current-year');
+            if (elYear) {
+                elYear.textContent = new Date().getFullYear();
+            }
+
+            // -----------------------------------------------------------------
+            // 2. BARRA SUPERIOR DE COTIZACIONES EN VIVO (DÓLARES + ACCIONES)
+            // -----------------------------------------------------------------
+            (() => {
+                const FMP_API_KEY = '3aO4ayCTNytTbvV8j0l5gkTmHzgFOfP7';
+                const TWELVEDATA_API_KEY = '7fbdcc73e20340efb5d0547169123123';
+                const CACHE_KEY = 'sbb_cotizaciones_cache_v1';
+
+                const TICKERS = [
+                    'SPY', 'QQQ', 'DIA', 'GOOGL', 'TSLA',
+                    'AMZN', 'MSFT', 'META', 'NVDA', 'AAPL',
+                    'BTCUSD', 'MELI', 'YPF', 'VIST'
+                ];
+
+                const badgeLive = document.getElementById('badge-mercado-live');
+                const badgeCerrado = document.getElementById('badge-mercado-cerrado');
+                const elMep = document.getElementById('cot-mep');
+                const elCcl = document.getElementById('cot-ccl');
+                const elOficial = document.getElementById('cot-oficial');
+                const tickerMarquee = document.getElementById('ticker-marquee');
+
+                let ultimoHtmlTickers = '';
+
+                function esMercadoAbiertoArg() {
+                    const ahora = new Date();
+                    const partes = new Intl.DateTimeFormat('en-US', {
+                        timeZone: 'America/Argentina/Buenos_Aires',
+                        weekday: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false
+                    }).formatToParts(ahora);
+
+                    const map = {};
+                    partes.forEach((p) => { map[p.type] = p.value; });
+
+                    const minutosDelDia = (parseInt(map.hour, 10) * 60) + parseInt(map.minute, 10);
+                    const esDiaHabil = !['Sat', 'Sun'].includes(map.weekday);
+                    return esDiaHabil && minutosDelDia >= 630 && minutosDelDia <= 1080;
+                }
+
+                function actualizarBadgeHorario() {
+                    const abierto = esMercadoAbiertoArg();
+                    if (badgeLive && badgeCerrado) {
+                        if (abierto) {
+                            badgeLive.classList.remove('hidden');
+                            badgeLive.classList.add('inline-flex');
+                            badgeCerrado.classList.add('hidden');
+                            badgeCerrado.classList.remove('inline-flex');
+                        } else {
+                            badgeLive.classList.add('hidden');
+                            badgeLive.classList.remove('inline-flex');
+                            badgeCerrado.classList.remove('hidden');
+                            badgeCerrado.classList.add('inline-flex');
+                        }
+                    }
+                    return abierto;
+                }
+
+                const fmtARS = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const fmtUSD = (n) => 'US$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                async function fetchConTimeout(url, ms = 4500) {
+                    const controlador = new AbortController();
+                    const timer = setTimeout(() => controlador.abort(), ms);
+                    try {
+                        return await fetch(url, { cache: 'no-store', signal: controlador.signal });
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
+
+                async function actualizarDolares() {
+                    try {
+                        const res = await fetchConTimeout('https://dolarapi.com/v1/dolares', 5000);
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        const getCasa = (c) => data.find((d) => d.casa === c);
+
+                        const mep = getCasa('bolsa');
+                        const ccl = getCasa('contadoconliqui');
+                        const ofi = getCasa('oficial');
+
+                        if (mep?.venta && elMep) elMep.textContent = fmtARS(mep.venta);
+                        if (ccl?.venta && elCcl) elCcl.textContent = fmtARS(ccl.venta);
+                        if (ofi?.venta && elOficial) elOficial.textContent = fmtARS(ofi.venta);
+                    } catch (err) {
+                        console.warn('Error al actualizar dólares:', err);
+                    }
+                }
+
+                function leerCacheCotizaciones() {
+                    try {
+                        return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+                    } catch {
+                        return {};
+                    }
+                }
+
+                function guardarCacheCotizaciones(mapa) {
+                    try {
+                        const obj = {};
+                        mapa.forEach((val, key) => { obj[key] = val; });
+                        localStorage.setItem(CACHE_KEY, JSON.stringify(obj));
+                    } catch {}
+                }
+
+                function renderizarCarrusel(datos) {
+                    if (!tickerMarquee) return;
+
+                    const mapa = new Map();
+                    datos.forEach((item) => {
+                        if (item && item.symbol) {
+                            mapa.set(String(item.symbol).toUpperCase(), item);
+                        }
+                    });
+
+                    const itemsHtml = TICKERS.map((sym) => {
+                        const info = mapa.get(sym.toUpperCase());
+                        const precio = info ? Number(info.price) : NaN;
+
+                        if (!info || Number.isNaN(precio)) {
+                            return `<span class="inline-flex items-center gap-1.5"><span class="text-neutral-400">${sym}:</span> <strong class="text-neutral-500">--</strong></span>`;
+                        }
+
+                        const rawPct = info.changesPercentage ?? info.changePercentage ?? 0;
+                        const varPct = Number(String(rawPct).replace('%', ''));
+                        const pctValido = Number.isNaN(varPct) ? 0 : varPct;
+                        const colorVar = pctValido > 0 ? 'text-emerald-400' : pctValido < 0 ? 'text-rose-400' : 'text-neutral-400';
+                        const signo = pctValido > 0 ? '+' : '';
+
+                        return `
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="text-neutral-400">${sym}:</span>
+                                <strong class="text-white">${fmtUSD(precio)}</strong>
+                                <span class="${colorVar} text-[11px]">(${signo}${pctValido.toFixed(2)}%)</span>
+                            </span>
+                        `;
+                    }).join('<span class="text-neutral-800">•</span>');
+
+                    const contenidoDuplicado = `
+                        <div class="flex items-center gap-5 pr-6">${itemsHtml}</div>
+                        <div class="flex items-center gap-5 pr-6" aria-hidden="true">${itemsHtml}</div>
+                    `;
+
+                    if (contenidoDuplicado !== ultimoHtmlTickers) {
+                        tickerMarquee.innerHTML = contenidoDuplicado;
+                        ultimoHtmlTickers = contenidoDuplicado;
+                    }
+                }
+
+                async function consultarFmpIndividual(sym) {
+                    if (!FMP_API_KEY || FMP_API_KEY === 'PEGAR_TU_API_KEY_ACA') return null;
+                    try {
+                        const url = `https://financialmodelingprep.com/stable/quote?symbol=${encodeURIComponent(sym)}&apikey=${encodeURIComponent(FMP_API_KEY)}`;
+                        const res = await fetchConTimeout(url, 4500);
+                        if (!res.ok) return null;
+                        const data = await res.json();
+                        const item = Array.isArray(data) ? data[0] : (Array.isArray(data?.data) ? data.data[0] : null);
+                        if (!item || item.price == null || Number.isNaN(Number(item.price))) return null;
+                        return {
+                            symbol: sym.toUpperCase(),
+                            price: Number(item.price),
+                            changesPercentage: item.changesPercentage ?? item.changePercentage ?? 0
+                        };
+                    } catch {
+                        return null;
+                    }
+                }
+
+                async function consultarBtcCoinGecko() {
+                    try {
+                        const url = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true';
+                        const res = await fetchConTimeout(url, 4500);
+                        if (!res.ok) return null;
+                        const data = await res.json();
+                        const btc = data?.bitcoin;
+                        if (!btc || typeof btc.usd !== 'number') return null;
+                        return {
+                            symbol: 'BTCUSD',
+                            price: btc.usd,
+                            changesPercentage: Number(btc.usd_24h_change ?? 0)
+                        };
+                    } catch {
+                        return null;
+                    }
+                }
+
+                async function consultarTwelveData(sym) {
+                    if (!TWELVEDATA_API_KEY || TWELVEDATA_API_KEY === 'PEGAR_TU_API_KEY_ACA') return null;
+                    const upper = sym.toUpperCase();
+                    try {
+                        const url = `https://api.twelvedata.com/quote?symbol=${encodeURIComponent(upper)}&apikey=${encodeURIComponent(TWELVEDATA_API_KEY)}`;
+                        const res = await fetchConTimeout(url, 5000);
+                        if (!res.ok) return null;
+                        const data = await res.json();
+                        if (data?.status === 'error' || data?.code) return null;
+
+                        const price = Number(data?.price ?? data?.close);
+                        const pct = Number(data?.percent_change ?? 0);
+                        if (Number.isNaN(price) || price <= 0) return null;
+
+                        return {
+                            symbol: upper,
+                            price,
+                            changesPercentage: Number.isNaN(pct) ? 0 : pct
+                        };
+                    } catch {
+                        return null;
+                    }
+                }
+
+                async function consultarYahooSeguro(sym) {
+                    const upper = sym.toUpperCase();
+                    const yahooSym = upper === 'BTCUSD' ? 'BTC-USD' : upper;
+                    const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
+
+                    for (const host of hosts) {
+                        const targetUrl = `https://${host}/v8/finance/chart/${encodeURIComponent(yahooSym)}?range=5d&interval=1d`;
+                        const proxies = [
+                            `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+                            `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+                        ];
+
+                        for (const proxyUrl of proxies) {
+                            try {
+                                const res = await fetchConTimeout(proxyUrl, 4500);
+                                if (!res.ok) continue;
+
+                                const data = await res.json();
+                                const meta = data?.chart?.result?.[0]?.meta;
+                                const price = Number(
+                                    meta?.regularMarketPrice ??
+                                    meta?.previousClose ??
+                                    meta?.chartPreviousClose
+                                );
+                                const prevClose = Number(meta?.chartPreviousClose ?? meta?.previousClose);
+
+                                if (Number.isNaN(price) || price <= 0) continue;
+
+                                const pct = (!Number.isNaN(prevClose) && prevClose > 0)
+                                    ? (((price - prevClose) / prevClose) * 100)
+                                    : 0;
+
+                                return {
+                                    symbol: upper,
+                                    price,
+                                    changesPercentage: pct
+                                };
+                            } catch {
+                                // Continúa con el siguiente proxy o host
+                            }
+                        }
+                    }
+
+                    return null;
+                }
+
+                async function actualizarAcciones() {
+                    // 1. Muestra caché previo al instante si existe para evitar '--' innecesarios
+                    const resultados = new Map(Object.entries(leerCacheCotizaciones()));
+                    renderizarCarrusel(Array.from(resultados.values()));
+
+                    // 2. Consulta FMP individual
+                    const loteFmp = await Promise.allSettled(
+                        TICKERS.filter((t) => t !== 'BTCUSD').map((sym) => consultarFmpIndividual(sym))
+                    );
+                    loteFmp.forEach((r) => {
+                        if (r.status === 'fulfilled' && r.value) {
+                            resultados.set(r.value.symbol.toUpperCase(), r.value);
+                        }
+                    });
+
+                    // 3. Consulta BTCUSD en CoinGecko
+                    const btc = await consultarBtcCoinGecko();
+                    if (btc) {
+                        resultados.set('BTCUSD', btc);
+                    }
+
+                    // 4. Completa faltantes (MELI, YPF, QQQ, VIST, DIA, etc.) con Twelve Data directo
+                    let faltantes = TICKERS.filter((sym) => {
+                        const u = sym.toUpperCase();
+                        return u !== 'BTCUSD' && !resultados.has(u);
+                    });
+
+                    if (faltantes.length > 0) {
+                        for (const s of faltantes) {
+                            const dato = await consultarTwelveData(s);
+                            if (dato) {
+                                resultados.set(dato.symbol.toUpperCase(), dato);
+                            }
+                            await new Promise((r) => setTimeout(r, 400));
+                        }
+                    }
+
+                    // 5. Respaldo final vía Yahoo Finance para los que aún sigan faltando
+                    faltantes = TICKERS.filter((sym) => {
+                        const u = sym.toUpperCase();
+                        return u !== 'BTCUSD' && !resultados.has(u);
+                    });
+
+                    if (faltantes.length > 0) {
+                        const extrasYahoo = await Promise.allSettled(faltantes.map((s) => consultarYahooSeguro(s)));
+                        extrasYahoo.forEach((r) => {
+                            if (r.status === 'fulfilled' && r.value) {
+                                resultados.set(r.value.symbol.toUpperCase(), r.value);
+                            }
+                        });
+                    }
+
+                    if (resultados.size > 0) {
+                        guardarCacheCotizaciones(resultados);
+                    }
+                    renderizarCarrusel(Array.from(resultados.values()));
+                }
+
+                actualizarBadgeHorario();
+                actualizarDolares();
+                actualizarAcciones();
+
+                setInterval(actualizarBadgeHorario, 15000);
+
+                setInterval(() => {
+                    if (esMercadoAbiertoArg()) actualizarDolares();
+                }, 60000);
+
+                setInterval(() => {
+                    if (esMercadoAbiertoArg()) actualizarAcciones();
+                }, 150000);
+            })();
+
+            // -----------------------------------------------------------------
+            // 3. SIMULADOR DE PATRIMONIO & GRÁFICO EN TIEMPO REAL
+            // -----------------------------------------------------------------
+            (() => {
+                const elInicial = document.getElementById('input-inicial');
+                const elMensual = document.getElementById('input-mensual');
+                const elTasa = document.getElementById('input-tasa');
+                const elAnios = document.getElementById('input-anios');
+
+                const resAportado = document.getElementById('res-aportado');
+                const resInteres = document.getElementById('res-interes');
+                const resFinal = document.getElementById('res-final');
+                const labelTasa = document.getElementById('label-tasa-activa');
+                const canvas = document.getElementById('canvas-simulador');
+
+                if (!elInicial || !elMensual || !elTasa || !elAnios || !canvas) return;
+
+                const fmtUSD = (n) => 'USD ' + Math.round(n).toLocaleString('es-AR');
+
+                function dibujarGrafico(labels, serieSbb, serieQuietos) {
+                    const dpr = window.devicePixelRatio || 1;
+                    const rect = canvas.getBoundingClientRect();
+                    const width = Math.max(280, rect.width);
+                    const height = Math.max(220, rect.height);
+
+                    canvas.width = Math.round(width * dpr);
+                    canvas.height = Math.round(height * dpr);
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.save();
+                    ctx.scale(dpr, dpr);
+                    ctx.clearRect(0, 0, width, height);
+
+                    const pad = { top: 14, right: 16, bottom: 28, left: 58 };
+                    const plotW = Math.max(40, width - pad.left - pad.right);
+                    const plotH = Math.max(40, height - pad.top - pad.bottom);
+
+                    const maxVal = Math.max(100, ...serieSbb, ...serieQuietos);
+
+                    ctx.font = '11px monospace';
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    const pasosY = 4;
+                    for (let i = 0; i <= pasosY; i++) {
+                        const ratio = i / pasosY;
+                        const y = pad.top + plotH * (1 - ratio);
+                        const valor = maxVal * ratio;
+
+                        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(pad.left, y);
+                        ctx.lineTo(pad.left + plotW, y);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#737373';
+                        const etiquetaY = valor >= 1000000
+                            ? (valor / 1000000).toFixed(1) + 'M'
+                            : valor >= 1000
+                            ? Math.round(valor / 1000) + 'k'
+                            : Math.round(valor).toString();
+                        ctx.fillText(etiquetaY, pad.left - 8, y);
+                    }
+
+                    const getX = (idx) => {
+                        if (labels.length <= 1) return pad.left;
+                        return pad.left + (idx / (labels.length - 1)) * plotW;
+                    };
+                    const getY = (val) => pad.top + plotH * (1 - val / maxVal);
+
+                    // Área bajo curva SBB
+                    ctx.beginPath();
+                    serieSbb.forEach((val, idx) => {
+                        const x = getX(idx);
+                        const y = getY(val);
+                        if (idx === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.lineTo(getX(serieSbb.length - 1), pad.top + plotH);
+                    ctx.lineTo(getX(0), pad.top + plotH);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+                    ctx.fill();
+
+                    // Línea ahorro sin invertir
+                    ctx.save();
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeStyle = '#737373';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    serieQuietos.forEach((val, idx) => {
+                        const x = getX(idx);
+                        const y = getY(val);
+                        if (idx === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Línea cartera gestionada SBB
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    serieSbb.forEach((val, idx) => {
+                        const x = getX(idx);
+                        const y = getY(val);
+                        if (idx === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+
+                    // Etiquetas X
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillStyle = '#737373';
+                    const maxEtiquetasX = 6;
+                    const salto = Math.max(1, Math.ceil((labels.length - 1) / maxEtiquetasX));
+                    labels.forEach((lbl, idx) => {
+                        if (idx === 0 || idx === labels.length - 1 || idx % salto === 0) {
+                            ctx.fillText(lbl, getX(idx), pad.top + plotH + 8);
+                        }
+                    });
+
+                    ctx.restore();
+                }
+
+                function actualizar() {
+                    const inicial = Math.max(0, parseFloat(elInicial.value) || 0);
+                    const mensual = Math.max(0, parseFloat(elMensual.value) || 0);
+                    const tasaAnual = Math.max(0, parseFloat(elTasa.value) || 0);
+                    const anios = Math.min(50, Math.max(1, parseInt(elAnios.value, 10) || 1));
+
+                    const tasaMensual = tasaAnual / 100 / 12;
+                    const labels = ['Hoy'];
+                    const serieSbb = [inicial];
+                    const serieQuietos = [inicial];
+
+                    let saldo = inicial;
+                    let aportado = inicial;
+
+                    for (let a = 1; a <= anios; a++) {
+                        for (let m = 0; m < 12; m++) {
+                            saldo = saldo * (1 + tasaMensual) + mensual;
+                            aportado += mensual;
+                        }
+                        labels.push('A' + a);
+                        serieSbb.push(saldo);
+                        serieQuietos.push(aportado);
+                    }
+
+                    const ganancia = Math.max(0, saldo - aportado);
+
+                    resAportado.textContent = fmtUSD(aportado);
+                    resInteres.textContent = '+' + fmtUSD(ganancia);
+                    resFinal.textContent = fmtUSD(saldo);
+                    labelTasa.textContent = `Tasa: ${tasaAnual}% anual`;
+
+                    dibujarGrafico(labels, serieSbb, serieQuietos);
+                }
+
+                [elInicial, elMensual, elTasa, elAnios].forEach((input) => {
+                    input.addEventListener('input', actualizar);
+                    input.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+                });
+
+                window.addEventListener('resize', actualizar);
+                actualizar();
+            })();
+
+            // -----------------------------------------------------------------
+            // 4. MENÚ MÓVIL & EFECTO BENTO MOUSE TRACKING
+            // -----------------------------------------------------------------
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+                });
+            }
+
+            document.querySelectorAll('.bento-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+
+            // -----------------------------------------------------------------
+            // 5. CANVAS INTERACTIVO DEL HERO (VELAS JAPONESAS + NODOS)
+            // -----------------------------------------------------------------
+            const heroCanvas = document.getElementById('hero-finance-canvas');
+            if (heroCanvas) {
+                const ctx = heroCanvas.getContext('2d');
+                let width, height;
+                let mouse = { x: -1000, y: -1000 };
+                let candles = [];
+                let nodes = [];
+
+                function resizeHeroCanvas() {
+                    width = heroCanvas.width = heroCanvas.offsetWidth;
+                    height = heroCanvas.height = heroCanvas.offsetHeight;
+                    initFinanceElements();
+                }
+
+                function initFinanceElements() {
+                    candles = [];
+                    const candleSpacing = 28;
+                    const count = Math.ceil(width / candleSpacing) + 2;
+                    let basePrice = height * 0.65;
+
+                    for (let i = 0; i < count; i++) {
+                        const change = (Math.random() - 0.44) * 36;
+                        const open = basePrice;
+                        const close = Math.max(height * 0.18, Math.min(height * 0.85, open - change));
+                        const high = Math.min(open, close) - Math.random() * 18;
+                        const low = Math.max(open, close) + Math.random() * 18;
+                        
+                        candles.push({
+                            x: i * candleSpacing,
+                            open,
+                            close,
+                            high,
+                            low,
+                            bullish: close < open,
+                            phase: Math.random() * Math.PI * 2
+                        });
+                        basePrice = close;
+                    }
+
+                    nodes = [];
+                    const nodeCount = Math.min(45, Math.floor((width * height) / 22000));
+                    for (let i = 0; i < nodeCount; i++) {
+                        nodes.push({
+                            x: Math.random() * width,
+                            y: Math.random() * height,
+                            vx: (Math.random() - 0.5) * 0.45,
+                            vy: (Math.random() - 0.5) * 0.45,
+                            radius: Math.random() * 2 + 1
+                        });
+                    }
+                }
+
+                heroCanvas.addEventListener('mousemove', (e) => {
+                    const rect = heroCanvas.getBoundingClientRect();
+                    mouse.x = e.clientX - rect.left;
+                    mouse.y = e.clientY - rect.top;
+                });
+
+                heroCanvas.addEventListener('mouseleave', () => {
+                    mouse.x = -1000;
+                    mouse.y = -1000;
+                });
+
+                let tick = 0;
+                function animateHero() {
+                    tick += 0.015;
+                    ctx.clearRect(0, 0, width, height);
+
+                    candles.forEach((c) => {
+                        const waveOffset = Math.sin(tick + c.phase) * 4;
+                        const distToMouse = Math.abs(mouse.x - c.x);
+                        const highlight = distToMouse < 90 ? (1 - distToMouse / 90) : 0;
+
+                        const openY = c.open + waveOffset;
+                        const closeY = c.close + waveOffset;
+                        const highY = c.high + waveOffset;
+                        const lowY = c.low + waveOffset;
+
+                        ctx.beginPath();
+                        ctx.moveTo(c.x, highY);
+                        ctx.lineTo(c.x, lowY);
+                        ctx.strokeStyle = c.bullish 
+                            ? `rgba(250, 204, 21, ${0.14 + highlight * 0.45})` 
+                            : `rgba(255, 255, 255, ${0.07 + highlight * 0.2})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+
+                        const bodyTop = Math.min(openY, closeY);
+                        const bodyHeight = Math.max(4, Math.abs(closeY - openY));
+                        ctx.fillStyle = c.bullish 
+                            ? `rgba(250, 204, 21, ${0.12 + highlight * 0.5})` 
+                            : `rgba(255, 255, 255, ${0.05 + highlight * 0.2})`;
+                        ctx.fillRect(c.x - 4, bodyTop, 8, bodyHeight);
+                    });
+
+                    if (candles.length > 1) {
+                        ctx.beginPath();
+                        candles.forEach((c, i) => {
+                            const y = (c.open + c.close) / 2 + Math.sin(tick + c.phase) * 4;
+                            if (i === 0) ctx.moveTo(c.x, y);
+                            else ctx.lineTo(c.x, y);
+                        });
+                        ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    }
+
+                    nodes.forEach((node, i) => {
+                        node.x += node.vx;
+                        node.y += node.vy;
+
+                        if (node.x < 0 || node.x > width) node.vx *= -1;
+                        if (node.y < 0 || node.y > height) node.vy *= -1;
+
+                        for (let j = i + 1; j < nodes.length; j++) {
+                            const other = nodes[j];
+                            const dx = node.x - other.x;
+                            const dy = node.y - other.y;
+                            const dist = Math.hypot(dx, dy);
+
+                            if (dist < 130) {
+                                ctx.beginPath();
+                                ctx.moveTo(node.x, node.y);
+                                ctx.lineTo(other.x, other.y);
+                                ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - dist / 130) * 0.08})`;
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                            }
+                        }
+
+                        const mDist = Math.hypot(node.x - mouse.x, node.y - mouse.y);
+                        if (mDist < 170) {
+                            ctx.beginPath();
+                            ctx.moveTo(node.x, node.y);
+                            ctx.lineTo(mouse.x, mouse.y);
+                            ctx.strokeStyle = `rgba(250, 204, 21, ${(1 - mDist / 170) * 0.45})`;
+                            ctx.lineWidth = 1.2;
+                            ctx.stroke();
+                        }
+
+                        ctx.beginPath();
+                        ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                        ctx.fillStyle = mDist < 170 ? '#FACC15' : 'rgba(255, 255, 255, 0.35)';
+                        ctx.fill();
+                    });
+
+                    requestAnimationFrame(animateHero);
+                }
+
+                window.addEventListener('resize', resizeHeroCanvas);
+                resizeHeroCanvas();
+                animateHero();
+            }
+
+            // -----------------------------------------------------------------
+            // 6. ANIMACIONES DE SCROLL (REVEAL) Y CONTADORES KPI
+            // -----------------------------------------------------------------
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+            const counters = document.querySelectorAll('.kpi-counter');
+            counters.forEach(counter => {
+                const target = parseInt(counter.dataset.target, 10);
+                let current = 0;
+                const step = Math.max(1, Math.ceil(target / 40));
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        counter.textContent = target;
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = current;
+                    }
+                }, 30);
+            });
+        });
+    </script>
+</body>
+</html>
